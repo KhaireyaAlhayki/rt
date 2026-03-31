@@ -246,18 +246,25 @@ fn render_scene_2(
 fn make_scene_2() -> Scene {
     let mut scene = Scene::new();
 
-    // Flat horizontal ground plane — warm cream color, clearly distinct from blue sky
+    // Gray horizontal ground plane
     scene.add_object(Box::new(Plane::new(
         nalgebra_glm::Vec3::new(0.0, -1.0, 0.0),
         nalgebra_glm::Vec3::new(0.0, 1.0, 0.0),
-        Material::new(Color::new(0.85, 0.80, 0.70), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
+        Material::new(Color::new(0.48, 0.48, 0.48), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
-    // Gold/yellow cube sitting on the plane
+    // Blue cube on the left
     scene.add_object(Box::new(Cube::new(
-        nalgebra_glm::Vec3::new(-0.9, -1.0, -4.5),
-        nalgebra_glm::Vec3::new(0.9, 0.8, -2.7),
-        Material::new(Color::new(0.83, 0.68, 0.21), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
+        nalgebra_glm::Vec3::new(-2.2, -1.0, -6.0),
+        nalgebra_glm::Vec3::new(-0.2, 1.0, -4.0),
+        Material::new(Color::new(0.15, 0.35, 0.85), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
+    )));
+
+    // Flat panel on the right — thin in X, extends in Z → appears edge-on from camera
+    scene.add_object(Box::new(Cube::new(
+        nalgebra_glm::Vec3::new(1.5, -1.0, -6.6),
+        nalgebra_glm::Vec3::new(1.62, 1.5, -3.4),
+        Material::new(Color::new(0.65, 0.2, 0.85), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
     scene
@@ -265,11 +272,10 @@ fn make_scene_2() -> Scene {
 
 fn make_camera_2(width: usize, height: usize) -> Camera {
     Camera::new(
-        // Low wide angle: clearly shows warm floor stretching away, sky band at top, cube sitting on floor
-        nalgebra_glm::Vec3::new(0.0, 1.5, 4.0),
-        nalgebra_glm::Vec3::new(0.0, -0.5, -3.6),
+        nalgebra_glm::Vec3::new(0.0, 1.4, 9.0),
+        nalgebra_glm::Vec3::new(0.0, 0.0, -5.0),
         nalgebra_glm::Vec3::new(0.0, 1.0, 0.0),
-        55.0,
+        50.0,
         width as f32 / height as f32,
     )
 }
