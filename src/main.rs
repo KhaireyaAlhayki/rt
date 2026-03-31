@@ -123,6 +123,7 @@ fn make_scene_1() -> Scene {
         Material::new(Color::new(0.8, 0.25, 0.2), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
+    scene.set_sky_brightness(1.0);
     scene
 }
 
@@ -267,12 +268,13 @@ fn make_scene_2() -> Scene {
         Material::new(Color::new(0.65, 0.2, 0.85), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
+    scene.set_sky_brightness(0.72);
     scene
 }
 
 fn make_camera_2(width: usize, height: usize) -> Camera {
     Camera::new(
-        nalgebra_glm::Vec3::new(0.0, 1.4, 9.0),
+        nalgebra_glm::Vec3::new(0.0, 1.19, 6.9),
         nalgebra_glm::Vec3::new(0.0, 0.0, -5.0),
         nalgebra_glm::Vec3::new(0.0, 1.0, 0.0),
         50.0,
@@ -330,6 +332,7 @@ fn make_scene_3() -> Scene {
         Material::new(Color::new(0.1, 0.8, 0.3), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
+    scene.set_sky_brightness(1.0);
     scene
 }
 
@@ -390,6 +393,7 @@ fn make_scene_4() -> Scene {
         Material::new(Color::new(0.1, 0.8, 0.3), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
+    scene.set_sky_brightness(1.0);
     scene
 }
 

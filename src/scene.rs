@@ -71,7 +71,7 @@ impl Scene {
     }
 
     pub fn set_sky_brightness(&mut self, b: f32) {
-        self.sky_brightness = b.clamp(0.0, 1.0);
+        self.sky_brightness = b.clamp(0.0, 3.0);
     }
 
     pub fn trace_ray(&self, ray: &Ray, depth: usize) -> Color {
