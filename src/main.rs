@@ -8,6 +8,7 @@ mod scene;
 
 use camera::Camera;
 use color::Color;
+use light::{Light, LightType};
 use materials::{Material, MaterialType};
 use objects::{Cube, Cylinder, Plane, Sphere};
 use scene::Scene;
@@ -83,10 +84,7 @@ fn render_scene_cli(
     } else {
         eprintln!("Rendering {} (diffuse only — pass -r to enable reflections/glass)...", label);
     }
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(output_file)
-        .map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", output_file);
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, output_file)?;
     Ok(())
 }
 
@@ -100,9 +98,7 @@ fn render_scene_1(
     eprintln!("Rendering Scene 1: Single Sphere...");
     let scene = make_scene_1();
     let camera = make_camera_1(width, height);
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(filename).map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", filename);
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, filename)?;
     Ok(())
 }
 
@@ -124,6 +120,15 @@ fn make_scene_1() -> Scene {
     )));
 
     scene.set_sky_brightness(1.0);
+
+    // Key point light: upper-right-front, casts clear shadows
+    scene.add_light(Light::new(
+        nalgebra_glm::Vec3::new(5.0, 8.0, 2.0),
+        Color::white(),
+        LightType::Point,
+        1.0,
+    ));
+
     scene
 }
 
@@ -147,9 +152,7 @@ fn render_scene_5(
     eprintln!("Rendering Scene 5: Sphere field...");
     let scene = make_scene_5();
     let camera = make_camera_5(width, height);
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(filename).map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", filename);
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, filename)?;
     Ok(())
 }
 
@@ -214,6 +217,14 @@ fn make_scene_5() -> Scene {
             .with_fuzz(0.0),
     )));
 
+    // Key point light
+    scene.add_light(Light::new(
+        nalgebra_glm::Vec3::new(5.0, 8.0, 2.0),
+        Color::white(),
+        LightType::Point,
+        1.0,
+    ));
+
     scene
 }
 
@@ -237,10 +248,7 @@ fn render_scene_2(
     eprintln!("Rendering Scene 2: Plane and Cube (lower brightness)...");
     let scene = make_scene_2();
     let camera = make_camera_2(width, height);
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(filename).map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", filename);
-
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, filename)?;
     Ok(())
 }
 
@@ -268,7 +276,16 @@ fn make_scene_2() -> Scene {
         Material::new(Color::new(0.65, 0.2, 0.85), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
-    scene.set_sky_brightness(0.72);
+    scene.set_sky_brightness(0.45);
+
+    // Key point light — lower intensity than scene 1 to produce visibly darker image
+    scene.add_light(Light::new(
+        nalgebra_glm::Vec3::new(5.0, 8.0, 2.0),
+        Color::white(),
+        LightType::Point,
+        0.5,
+    ));
+
     scene
 }
 
@@ -292,10 +309,7 @@ fn render_scene_3(
     eprintln!("Rendering Scene 3: All objects...");
     let scene = make_scene_3();
     let camera = make_camera_3(width, height);
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(filename).map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", filename);
-
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, filename)?;
     Ok(())
 }
 
@@ -333,12 +347,23 @@ fn make_scene_3() -> Scene {
     )));
 
     scene.set_sky_brightness(1.0);
+
+    // Key point light
+    scene.add_light(Light::new(
+        nalgebra_glm::Vec3::new(5.0, 8.0, 2.0),
+        Color::white(),
+        LightType::Point,
+        1.0,
+    ));
+
     scene
 }
 
 fn make_camera_3(width: usize, height: usize) -> Camera {
     Camera::new(
         nalgebra_glm::Vec3::new(0.0, 1.8, 3.5),
+        //nalgebra_glm::Vec3::new(0.0, 1.8, 3.5),
+
         nalgebra_glm::Vec3::new(-0.2, -0.2, -4.5),
         nalgebra_glm::Vec3::new(0.0, 1.0, 0.0),
         50.0,
@@ -356,10 +381,7 @@ fn render_scene_4(
     eprintln!("Rendering Scene 4: All objects from different perspective...");
     let scene = make_scene_4();
     let camera = make_camera_4(width, height);
-    let img = render_scene(&scene, &camera, width, height, samples, max_depth, true);
-    img.save(filename).map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
-    eprintln!("Saved to: {}", filename);
-
+    render_scene(&scene, &camera, width, height, samples, max_depth, true, filename)?;
     Ok(())
 }
 
@@ -394,13 +416,22 @@ fn make_scene_4() -> Scene {
     )));
 
     scene.set_sky_brightness(1.0);
+
+    // Key point light (same as scene 3 — different camera, same scene)
+    scene.add_light(Light::new(
+        nalgebra_glm::Vec3::new(5.0, 8.0, 2.0),
+        Color::white(),
+        LightType::Point,
+        1.0,
+    ));
+
     scene
 }
 
 fn make_camera_4(width: usize, height: usize) -> Camera {
     Camera::new(
-        nalgebra_glm::Vec3::new(6.0, 3.5, 2.0),
-        nalgebra_glm::Vec3::new(-0.5, -0.2, -4.5),
+        nalgebra_glm::Vec3::new(-4.0, 3.0, 2.0),
+        nalgebra_glm::Vec3::new(-0.5, -0.2, -6.5),
         nalgebra_glm::Vec3::new(0.0, 1.0, 0.0),
         45.0,
         width as f32 / height as f32,
@@ -415,8 +446,10 @@ fn render_scene(
     samples: usize,
     max_depth: usize,
     show_progress: bool,
-) -> ImageBuffer<Rgb<u8>, Vec<u8>> {
-    let mut img = ImageBuffer::new(width as u32, height as u32);
+    output_png: &str,
+) -> io::Result<()> {
+    // Render into a flat pixel buffer (top-to-bottom, left-to-right)
+    let mut pixels: Vec<[u8; 3]> = Vec::with_capacity(width * height);
 
     for j in (0..height).rev() {
         for i in 0..width {
@@ -431,16 +464,14 @@ fn render_scene(
 
             color = color / samples as f32;
 
-            // Gamma correction
+            // Gamma correction (approximate sRGB)
             color = Color::new(color.r.sqrt(), color.g.sqrt(), color.b.sqrt());
 
             let r = (color.r.clamp(0.0, 1.0) * 255.0) as u8;
             let g = (color.g.clamp(0.0, 1.0) * 255.0) as u8;
             let b = (color.b.clamp(0.0, 1.0) * 255.0) as u8;
 
-            // PPM is top-to-bottom (j=height-1 first), image crate is top-to-bottom too
-            let row = (height - 1 - j) as u32;
-            img.put_pixel(i as u32, row, Rgb([r, g, b]));
+            pixels.push([r, g, b]);
         }
 
         if show_progress && j % 50 == 0 {
@@ -448,5 +479,31 @@ fn render_scene(
         }
     }
 
-    img
+    // Step 1: write PPM (P6 binary format)
+    let ppm_path = if output_png.ends_with(".png") {
+        output_png.replace(".png", ".ppm")
+    } else {
+        format!("{}.ppm", output_png)
+    };
+    let header = format!("P6\n{} {}\n255\n", width, height);
+    let mut ppm_bytes: Vec<u8> = header.into_bytes();
+    for px in &pixels {
+        ppm_bytes.extend_from_slice(px);
+    }
+    std::fs::write(&ppm_path, &ppm_bytes)
+        .map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
+    eprintln!("Saved PPM: {}", ppm_path);
+
+    // Step 2: convert the same pixel data to PNG
+    let mut img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::new(width as u32, height as u32);
+    for (idx, px) in pixels.iter().enumerate() {
+        let row = (idx / width) as u32;
+        let col = (idx % width) as u32;
+        img.put_pixel(col, row, Rgb(*px));
+    }
+    img.save(output_png)
+        .map_err(|e| io::Error::new(io::ErrorKind::Other, e.to_string()))?;
+    eprintln!("Saved PNG: {}", output_png);
+
+    Ok(())
 }

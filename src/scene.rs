@@ -1,5 +1,5 @@
 use crate::color::Color;
-use crate::light::Light;
+use crate::light::{Light, LightType};
 use crate::materials::MaterialType;
 use crate::objects::{HitRecord, Object};
 use crate::ray::Ray;
@@ -107,14 +107,38 @@ impl Scene {
     fn calculate_lighting(&self, hit: &HitRecord, ray: &Ray, depth: usize) -> Color {
         match &hit.material.material_type {
             MaterialType::Diffuse => {
-                // Lambertian random scatter
-                let mut scatter_dir = hit.normal + random_unit_vector();
-                // Catch degenerate scatter direction
-                if scatter_dir.magnitude_squared() < 1e-8 {
-                    scatter_dir = hit.normal;
+                // Ambient term
+                let mut result = self.ambient_light * hit.material.color;
+
+                // Direct illumination: cast a shadow ray toward each light
+                for light in &self.lights {
+                    let to_light = light.position - hit.point;
+                    let light_dist = to_light.magnitude();
+                    let light_dir = to_light / light_dist; // unit vector toward light
+
+                    let n_dot_l = hit.normal.dot(&light_dir);
+                    if n_dot_l <= 0.0 {
+                        continue; // light is behind the surface
+                    }
+
+                    // How far to check for occluders (full distance for Point, infinity for Directional)
+                    let t_max = match light.light_type {
+                        LightType::Point => light_dist,
+                        LightType::Directional => f32::MAX,
+                    };
+
+                    // Shadow ray: offset slightly along normal to avoid self-intersection
+                    let shadow_ray = Ray::new(hit.point + hit.normal * 0.001, light_dir);
+                    if self.find_closest_intersection(&shadow_ray, 0.001, t_max).is_some() {
+                        continue; // occluded → in shadow
+                    }
+
+                    // Lambertian diffuse contribution
+                    result = result
+                        + hit.material.color * light.color * (n_dot_l * light.intensity);
                 }
-                let scatter_ray = Ray::new(hit.point + hit.normal * 0.001, scatter_dir);
-                hit.material.color * self.trace_ray(&scatter_ray, depth - 1)
+
+                result
             }
             MaterialType::Reflective => {
                 if !self.reflections_enabled {
