@@ -116,7 +116,7 @@ fn make_scene_1() -> Scene {
     scene.add_object(Box::new(Sphere::new(
         nalgebra_glm::Vec3::new(0.0, 0.0, -4.0),
         1.0,
-        Material::new(Color::new(0.8, 0.25, 0.2), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
+        Material::new(Color::new(0.9, 0.15, 0.15), 0.0, 1.0, 0.0, 0.0, MaterialType::Diffuse),
     )));
 
     scene.set_sky_brightness(1.0);
