@@ -30,7 +30,6 @@ impl Object for Cylinder {
         let oc = ray.origin - self.base;
         let axis = self.axis;
 
-        // Decompose ray direction and oc into components parallel and perpendicular to axis
         let d_perp = ray.direction - ray.direction.dot(&axis) * axis;
         let oc_perp = oc - oc.dot(&axis) * axis;
 
@@ -41,7 +40,6 @@ impl Object for Cylinder {
         let mut best_t = t_max;
         let mut best_hit: Option<HitRecord> = None;
 
-        // --- Side surface: test both intersections ---
         if a.abs() > 1e-8 {
             let discriminant = b * b - 4.0 * a * c;
             if discriminant >= 0.0 {
@@ -66,10 +64,8 @@ impl Object for Cylinder {
             }
         }
 
-        // --- Caps: intersect with the two bounding planes ---
         let denom = ray.direction.dot(&axis);
         if denom.abs() > 1e-8 {
-            // Bottom cap (at base, outward normal = -axis)
             let t = -(oc.dot(&axis)) / denom;
             if t >= t_min && t < best_t {
                 let point = ray.point_at(t);
@@ -85,14 +81,12 @@ impl Object for Cylinder {
                 }
             }
 
-            // Top cap (at base + axis*height, outward normal = +axis)
             let top_center = self.base + axis * self.height;
             let t = (top_center - ray.origin).dot(&axis) / denom;
             if t >= t_min && t < best_t {
                 let point = ray.point_at(t);
                 let v = point - top_center;
                 if v.magnitude_squared() <= self.radius * self.radius {
-                    best_t = t;
                     best_hit = Some(HitRecord {
                         t,
                         point,

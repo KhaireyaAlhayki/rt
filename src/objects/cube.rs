@@ -38,8 +38,6 @@ impl Object for Cube {
 
         let t = if tmin > t_min { tmin } else { return None; };
 
-        // Determine which slab the ray entered last — that face is the hit face.
-        // Compare tmin against each axis tmin with a small epsilon.
         let eps = 1e-4;
         let normal = if (tmin - tmin_x).abs() < eps {
             if inv_dir.x >= 0.0 { nalgebra_glm::vec3(-1.0, 0.0, 0.0) } else { nalgebra_glm::vec3(1.0, 0.0, 0.0) }
