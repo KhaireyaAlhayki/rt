@@ -1,5 +1,10 @@
 # Ray Tracer
 
+A small, educational ray tracer written in Rust. This project implements basic ray
+tracing features — spheres, planes, cubes, cylinders, simple materials and lighting —
+to render scenes to `.ppm` and `.png` images. It's intended as a compact learning
+project and a foundation for experimenting with materials, cameras, and lighting.
+
 ## Build & Run
 
 ```bash
